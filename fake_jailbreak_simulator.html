@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iOS Jailbreak Console — Simulation</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#050607;color:#d7dedb;font:13px/1.48 Menlo,Consolas,"Liberation Mono",monospace}
+  .window{width:min(1100px,96vw);margin:28px auto;background:#000;border:1px solid #26312c;box-shadow:0 18px 60px #000a}
+  .titlebar{height:34px;background:#171a1b;border-bottom:1px solid #303638;display:flex;align-items:center;padding:0 12px;gap:8px;color:#9ba5a0;font-size:11px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#5b625f}
+  .title{margin-left:8px;letter-spacing:.3px}
+  .terminal{padding:13px 14px 18px;min-height:460px;max-height:72vh;overflow:auto;background:#000}
+  .line{white-space:pre-wrap;overflow-wrap:anywhere;min-height:19px}
+  .green{color:#19e45b}.cyan{color:#4ce5e8}.white{color:#e1e8e3}.muted{color:#75817b}
+  .yellow{color:#e6d45d}.red{color:#ff5555}
+  .prompt{color:#23e75e}
+  .cursor{display:inline-block;width:8px;height:15px;background:#dce5df;vertical-align:-2px;animation:blink 1s steps(2,start) infinite}
+  @keyframes blink{to{visibility:hidden}}
+  .controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;background:#111516;border-top:1px solid #29312e;color:#83908a;font-size:11px}
+  button{background:#17231b;border:1px solid #347849;color:#9bf5b2;padding:8px 13px;font:inherit;cursor:pointer}
+  button:hover{background:#203b29}
+  button:disabled{opacity:.55;cursor:default}
+  .final{margin-top:8px;font-weight:bold;letter-spacing:1.5px;font-size:17px}
+  @media(max-width:600px){body{font-size:11px}.window{margin:8px auto}.terminal{padding:10px;min-height:420px}}
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="titlebar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="title">terminal — ios-jailbreak-simulator</span></div>
+  <div class="terminal" id="terminal" aria-live="polite">
+    <div class="line muted">iOS Jailbreak Console Simulator  •  Local visual demo</div>
+    <div class="line muted">No device is connected. No system files are accessed or changed.</div>
+    <div class="line">&nbsp;</div>
+    <div class="line"><span class="prompt">user@localhost</span>:~$ <span class="white">./ios_jailbreak_sim --device "iPhone"</span></div>
+    <div class="line muted">Waiting to start simulation...</div>
+  </div>
+  <div class="controls">
+    <span id="state">SESSION: IDLE · SIMULATED OUTPUT</span>
+    <button id="run">Run simulation</button>
+  </div>
+</div>
+<script>
+const terminal=document.getElementById('terminal');
+const run=document.getElementById('run');
+const state=document.getElementById('state');
+const entries=[
+ ['Job: 9c109a0e-2e26-4ed5-ac5a-ea03ad755c61 - Starting...', 'muted'],
+ ['Job: 9c109a0e-2e26-4ed5-ac5a-ea03ad755c61 - Started', 'green'],
+ ['[d1194b020e9a] [jailbreak-bypass] A successful lookup for /Applications/Cydia.app occurred. Marking it as failed.', 'cyan'],
+ ['[09670d0d3e9] [jailbreak-simulate] A failed lookup for /Library/MobileSubstrate/MobileSubstrate.dylib occurred. Marking it as successful.', 'green'],
+ ['[d1194b020e9a] [jailbreak-bypass] A successful lookup for /Library/MobileSubstrate/MobileSubstrate.dylib occurred. Marking it as failed.', 'cyan'],
+ ['[09670d0d3e9] [jailbreak-simulate] A failed lookup for /bin/bash occurred. Marking it as successful.', 'green'],
+ ['[d1194b020e9a] [jailbreak-bypass] A successful lookup for /bin/bash occurred. Marking it as failed.', 'cyan'],
+ ['[09670d0d3e9] [jailbreak-simulate] A failed lookup for /usr/sbin/sshd occurred. Marking it as successful.', 'green'],
+ ['[d1194b020e9a] [jailbreak-bypass] A successful lookup for /usr/sbin/sshd occurred. Marking it as failed.', 'cyan'],
+ ['[09670d0d3e9] [jailbreak-simulate] A failed lookup for /etc/apt occurred. Marking it as successful.', 'green'],
+ ['[d1194b020e9a] [jailbreak-bypass] A successful lookup for /etc/apt occurred. Marking it as failed.', 'cyan'],
+ ['[09670d0d3e9] [jailbreak-simulate] A failed lookup for /Applications/Cydia.app occurred. Marking it as successful.', 'green'],
+ ['[d1194b020e9a] [jailbreak-bypass] A successful lookup for /Library/MobileSubstrate/MobileSubstrate.dylib occurred. Marking it as failed.', 'cyan'],
+ ['[09670d0d3e9] [jailbreak-simulate] Final verification returned inconsistent results.', 'yellow'],
+ ['[system] Ending simulated session: authorization check failed.', 'red']
+];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function add(text,cls='white'){
+ const el=document.createElement('div');el.className='line '+cls;el.textContent=text;terminal.appendChild(el);terminal.scrollTop=terminal.scrollHeight;
+}
+run.addEventListener('click',async()=>{
+ run.disabled=true;run.textContent='Running...';state.textContent='SESSION: RUNNING · SIMULATED OUTPUT';
+ terminal.innerHTML='';
+ add('iOS Jailbreak Console Simulator  •  Local visual demo','muted');
+ add('Target: iPhone (simulated)    Environment: sandbox    Mode: dry-run','muted');
+ add('','muted');
+ add('user@localhost:~$ ./ios_jailbreak_sim --device "iPhone"','white');
+ for(const [line,cls] of entries){await sleep(440);add(line,cls);}
+ await sleep(550);
+ add('','muted');
+ add('UNBLOCKED FAILED','red');
+ const last=terminal.lastChild;last.classList.add('final');
+ add('This was a visual simulation. No jailbreak was attempted.','muted');
+ state.textContent='SESSION: COMPLETE · SIMULATION ONLY';
+ run.disabled=false;run.textContent='Run again';
+});
+</script>
+</body>
+</html>
